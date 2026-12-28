@@ -1,151 +1,107 @@
 /*
 ===============================================================================
-Stored Procedure: Load Bronze Layer (Source -> Bronze)
+DDL Script: Create Bronze Tables
 ===============================================================================
 Script Purpose:
-    This stored procedure loads raw data into the 'bronze' schema from external 
-    CSV files (CRM and ERP source systems). 
+    This script creates the tables in the 'bronze' schema to store raw data 
+    ingested from CRM and ERP source systems.
     It performs the following actions:
-        - Truncates the target bronze tables before loading data (full refresh).
-        - Uses the `BULK INSERT` command to load data from CSV files into 
-          the corresponding bronze tables.
-        - Tracks and prints the load duration for each table and the overall batch.
-        - Includes TRY...CATCH error handling to log details if a load fails.
+        - Checks if each table already exists in the 'bronze' schema and drops 
+          it if found (ensuring a clean re-creation).
+        - Re-creates the tables with the required column names and data types 
+          matching the incoming CSV source files.
 
-Parameters:
-    None.
-    This stored procedure does not accept any parameters or return any values.
-
-Usage Example:
-    EXEC bronze.load_bronze;
+WARNING:
+    Running this script will DROP and RE-CREATE all tables listed below, 
+    permanently deleting any existing data in them.
 ===============================================================================
 */
-CREATE OR ALTER PROCEDURE bronze.load_bronze AS
-BEGIN
-    DECLARE @whole_start_time DATETIME, @whole_end_time DATETIME;
-    DECLARE @start_time DATETIME, @end_time DATETIME;
 
-    BEGIN TRY
-        SET @whole_start_time = GETDATE();
-        PRINT '============================================';
-        PRINT 'LOADING BRONZE LAYER';
-        PRINT '============================================';
+-- ----------------------------------------------------------------------------
+-- CRM Source Tables
+-- ----------------------------------------------------------------------------
 
-        -- --------------------------------------------------------------------
-        -- Load CRM Source Tables
-        -- --------------------------------------------------------------------
-        PRINT '============================================';
-        PRINT 'LOADING CRM TABLES';
-        PRINT '============================================';
-
-        SET @start_time = GETDATE();
-        PRINT '>> Truncating & Inserting: bronze.crm_cust_info';
-        TRUNCATE TABLE bronze.crm_cust_info;
-        BULK INSERT bronze.crm_cust_info
-        FROM 'C:\Users\rahul\Downloads\datasets\source_crm\cust_info.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-        SET @end_time = GETDATE();
-        PRINT '>> LOAD DURATION: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
-        PRINT '>> -----------------';
-
-        SET @start_time = GETDATE();
-        PRINT '>> Truncating & Inserting: bronze.crm_prd_info';
-        TRUNCATE TABLE bronze.crm_prd_info;
-        BULK INSERT bronze.crm_prd_info
-        FROM 'C:\Users\rahul\Downloads\datasets\source_crm\prd_info.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-        SET @end_time = GETDATE();
-        PRINT '>> LOAD DURATION: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
-        PRINT '>> -----------------';
-
-        SET @start_time = GETDATE();
-        PRINT '>> Truncating & Inserting: bronze.crm_sales_details';
-        TRUNCATE TABLE bronze.crm_sales_details;
-        BULK INSERT bronze.crm_sales_details
-        FROM 'C:\Users\rahul\Downloads\datasets\source_crm\sales_details.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-        SET @end_time = GETDATE();
-        PRINT '>> LOAD DURATION: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
-        PRINT '>> -----------------';
-
-        -- --------------------------------------------------------------------
-        -- Load ERP Source Tables
-        -- --------------------------------------------------------------------
-        PRINT '============================================';
-        PRINT 'LOADING ERP TABLES';
-        PRINT '============================================';
-
-        SET @start_time = GETDATE();
-        PRINT '>> Truncating & Inserting: bronze.erp_custaz12';
-        TRUNCATE TABLE bronze.erp_custaz12;
-        BULK INSERT bronze.erp_custaz12
-        FROM 'C:\Users\rahul\Downloads\datasets\source_erp\CUST_AZ12.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-        SET @end_time = GETDATE();
-        PRINT '>> LOAD DURATION: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
-        PRINT '>> -----------------';
-
-        SET @start_time = GETDATE();
-        PRINT '>> Truncating & Inserting: bronze.erp_loca101';
-        TRUNCATE TABLE bronze.erp_loca101;
-        BULK INSERT bronze.erp_loca101
-        FROM 'C:\Users\rahul\Downloads\datasets\source_erp\LOC_A101.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-        SET @end_time = GETDATE();
-        PRINT '>> LOAD DURATION: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
-        PRINT '>> -----------------';
-
-        SET @start_time = GETDATE();
-        PRINT '>> Truncating & Inserting: bronze.erp_px_cat_g12';
-        TRUNCATE TABLE bronze.erp_px_cat_g12;
-        BULK INSERT bronze.erp_px_cat_g12
-        FROM 'C:\Users\rahul\Downloads\datasets\source_erp\PX_CAT_G1V2.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-        SET @end_time = GETDATE();
-        PRINT '>> LOAD DURATION: ' + CAST(DATEDIFF(second, @start_time, @end_time) AS NVARCHAR) + ' seconds';
-        PRINT '>> -----------------';
-
-    END TRY
-    BEGIN CATCH
-        PRINT '============================================';
-        PRINT 'ERROR OCCURRED DURING LOADING BRONZE LAYER';
-        PRINT 'Error Message: ' + ERROR_MESSAGE();
-        PRINT 'Error Number:  ' + CAST(ERROR_NUMBER() AS NVARCHAR);
-        PRINT 'Error State:   ' + CAST(ERROR_STATE() AS NVARCHAR);
-        PRINT '============================================';
-    END CATCH
-
-    SET @whole_end_time = GETDATE();
-    PRINT '============================================';
-    PRINT '>> TOTAL LOAD DURATION: ' + CAST(DATEDIFF(second, @whole_start_time, @whole_end_time) AS NVARCHAR) + ' seconds';
-    PRINT '============================================';
-END
+IF OBJECT_ID('bronze.crm_cust_info', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_cust_info;
 GO
 
--- Execute the stored procedure to load the Bronze layer
-EXEC bronze.load_bronze;
+CREATE TABLE bronze.crm_cust_info (
+    cst_id              INT,
+    cst_key             NVARCHAR(50),
+    cst_firstname       NVARCHAR(50),
+    cst_lastname        NVARCHAR(50),
+    cst_marital_status  NVARCHAR(50),
+    cst_gndr            NVARCHAR(50),
+    cst_create_date     DATETIME
+);
+GO
+
+IF OBJECT_ID('bronze.crm_prd_info', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_prd_info;
+GO
+
+CREATE TABLE bronze.crm_prd_info (
+    prd_id       INT,
+    prd_key      NVARCHAR(50),
+    prd_nm       NVARCHAR(50),
+    prd_cost     INT,
+    prd_line     NVARCHAR(50),
+    prd_start_dt DATETIME,
+    prd_end_dt   DATETIME
+);
+GO
+
+IF OBJECT_ID('bronze.crm_sales_details', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_sales_details;
+GO
+
+CREATE TABLE bronze.crm_sales_details (
+    sls_ord_num  NVARCHAR(50),
+    sls_prd_key  NVARCHAR(50),
+    sls_cust_id  INT,
+    sls_order_dt INT,
+    sls_ship_dt  INT,
+    sls_due_dt   INT,
+    sls_sales    INT,
+    sls_quantity INT,
+    sls_price    INT
+);
+GO
+
+-- ----------------------------------------------------------------------------
+-- ERP Source Tables
+-- (Note: Rename 'crm_' to 'erp_' below to match your bronze.load_bronze procedure)
+-- ----------------------------------------------------------------------------
+
+IF OBJECT_ID('bronze.crm_custaz12', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_custaz12;
+GO
+
+CREATE TABLE bronze.crm_custaz12 (
+    c_id  NVARCHAR(50),
+    bdate DATE,
+    gen   NVARCHAR(50)
+);
+GO
+
+IF OBJECT_ID('bronze.crm_loca101', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_loca101;
+GO
+
+CREATE TABLE bronze.crm_loca101 (
+    c_id  NVARCHAR(50),
+    cntry NVARCHAR(50)
+);
+GO
+
+IF OBJECT_ID('bronze.crm_px_cat_g12', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_px_cat_g12;
+GO
+
+CREATE TABLE bronze.crm_px_cat_g12 (
+    id          NVARCHAR(50),
+    cat         NVARCHAR(50),
+    subcat      NVARCHAR(50),
+    maintenance NVARCHAR(50)
+);
 GO
