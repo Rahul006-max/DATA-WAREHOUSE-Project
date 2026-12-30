@@ -70,35 +70,34 @@ GO
 
 -- ----------------------------------------------------------------------------
 -- ERP Source Tables
--- (Note: Rename 'crm_' to 'erp_' below to match your bronze.load_bronze procedure)
 -- ----------------------------------------------------------------------------
 
-IF OBJECT_ID('bronze.crm_custaz12', 'U') IS NOT NULL
-    DROP TABLE bronze.crm_custaz12;
+IF OBJECT_ID('bronze.erp_custaz12', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_custaz12;
 GO
 
-CREATE TABLE bronze.crm_custaz12 (
+CREATE TABLE bronze.erp_custaz12 (
     c_id  NVARCHAR(50),
     bdate DATE,
     gen   NVARCHAR(50)
 );
 GO
 
-IF OBJECT_ID('bronze.crm_loca101', 'U') IS NOT NULL
-    DROP TABLE bronze.crm_loca101;
+IF OBJECT_ID('bronze.erp_loca101', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_loca101;
 GO
 
-CREATE TABLE bronze.crm_loca101 (
+CREATE TABLE bronze.erp_loca101 (
     c_id  NVARCHAR(50),
     cntry NVARCHAR(50)
 );
 GO
 
-IF OBJECT_ID('bronze.crm_px_cat_g12', 'U') IS NOT NULL
-    DROP TABLE bronze.crm_px_cat_g12;
+IF OBJECT_ID('bronze.erp_px_cat_g12', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_px_cat_g12;
 GO
 
-CREATE TABLE bronze.crm_px_cat_g12 (
+CREATE TABLE bronze.erp_px_cat_g12 (
     id          NVARCHAR(50),
     cat         NVARCHAR(50),
     subcat      NVARCHAR(50),
